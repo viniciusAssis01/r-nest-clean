@@ -1,9 +1,10 @@
 import { Question } from "./../../enterprise/entities/question";
-import { IAnswerRepository } from "@/domain/forum/application/repositories/answers-repository";
+import { AnswerRepository } from "@/domain/forum/application/repositories/answers-repository";
 import { QuestionsRepository } from "../repositories/questions-repository";
 import { left, right, TEither } from "@/core/either";
 import { NotAllowedError } from "@/core/errors/errors/not-allowed-error.ts";
 import { ResourceNotFoundError } from "@/core/errors/errors/resource-not-found-error";
+import { Injectable } from "@nestjs/common";
 
 interface IChooseQuestionBestAnswerUseCaseProps {
 	authorId: string;
@@ -18,9 +19,10 @@ type IChooseQuestionBestAnswerUseCaseResponse = TEither<
 >;
 
 //esse caso de uso precisa ter acesso tanto ao answerRepository qnto questionRepository (possui 2 dependências) - precisa do questionRepository pq queremos retornar a questão
+@Injectable()
 export class ChooseQuestionBestAnswerUseCase {
 	constructor(
-		private answerRepository: IAnswerRepository,
+		private answerRepository: AnswerRepository,
 		private questionRepository: QuestionsRepository,
 	) {}
 

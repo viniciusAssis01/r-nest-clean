@@ -1,10 +1,8 @@
 import { IPaginationParams } from "@/core/repositories/pagination-params";
-import { IQuestionCommentsRepository } from "@/domain/forum/application/repositories/question-comments-repository";
+import { QuestionCommentsRepository } from "@/domain/forum/application/repositories/question-comments-repository";
 import { QuestionComment } from "@/domain/forum/enterprise/entities/question-comment";
 
-export class InMemoryQuestionCommentsRepository
-	implements IQuestionCommentsRepository
-{
+export class InMemoryQuestionCommentsRepository implements QuestionCommentsRepository {
 	public items: QuestionComment[] = [];
 
 	async create(questionComments: QuestionComment) {
@@ -13,7 +11,7 @@ export class InMemoryQuestionCommentsRepository
 
 	async findById(id: string) {
 		const questionComment = this.items.find(
-			(item) => item.id.toString() === id
+			(item) => item.id.toString() === id,
 		);
 		if (!questionComment) {
 			throw new Error("Question comment not found");
@@ -24,7 +22,7 @@ export class InMemoryQuestionCommentsRepository
 
 	async delete(questionComment: QuestionComment) {
 		const questionCommentIndex = this.items.findIndex(
-			(item) => item.id == questionComment.id
+			(item) => item.id == questionComment.id,
 		);
 
 		this.items.splice(questionCommentIndex, 1);

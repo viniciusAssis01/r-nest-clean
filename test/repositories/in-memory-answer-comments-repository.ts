@@ -1,10 +1,8 @@
 import { IPaginationParams } from "@/core/repositories/pagination-params";
-import { IAnswerCommentsRepository } from "@/domain/forum/application/repositories/answer-comments-repository";
+import { AnswerCommentsRepository } from "@/domain/forum/application/repositories/answer-comments-repository";
 import { AnswerComment } from "@/domain/forum/enterprise/entities/answer-comment";
 
-export class InMemoryAnswerCommentsRepository
-	implements IAnswerCommentsRepository
-{
+export class InMemoryAnswerCommentsRepository implements AnswerCommentsRepository {
 	public items: AnswerComment[] = [];
 
 	async create(answerComment: AnswerComment) {
@@ -20,7 +18,7 @@ export class InMemoryAnswerCommentsRepository
 	}
 	async delete(answerComment: AnswerComment): Promise<void> {
 		const answerCommentIndex = this.items.findIndex(
-			(item) => item.id === answerComment.id
+			(item) => item.id === answerComment.id,
 		);
 
 		this.items.splice(answerCommentIndex, 1);
@@ -28,7 +26,7 @@ export class InMemoryAnswerCommentsRepository
 
 	async findManyByAnswerId(questionId: string, { page }: IPaginationParams) {
 		const questionComments = this.items
-			.filter((item) => item.anwserId.toString() == questionId)
+			.filter((item) => item.answerId.toString() == questionId)
 			.slice((page - 1) * 20, page * 20);
 
 		return questionComments;

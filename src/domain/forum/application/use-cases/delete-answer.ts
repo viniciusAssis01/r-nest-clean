@@ -1,7 +1,8 @@
 import { left, right, TEither } from "@/core/either";
-import { IAnswerRepository } from "@/domain/forum/application/repositories/answers-repository";
+import { AnswerRepository } from "@/domain/forum/application/repositories/answers-repository";
 import { ResourceNotFoundError } from "@/core/errors/errors/resource-not-found-error";
 import { NotAllowedError } from "@/core/errors/errors/not-allowed-error.ts";
+import { Injectable } from "@nestjs/common";
 
 interface IDeleteAnswerUseCaseProps {
 	authorId: string;
@@ -13,8 +14,9 @@ type IDeleteAnswerUseCaseResponse = TEither<
 	null
 >;
 
+@Injectable()
 export class DeleteAnswerUseCase {
-	constructor(private answerRepository: IAnswerRepository) {}
+	constructor(private answerRepository: AnswerRepository) {}
 
 	async execute({
 		authorId,

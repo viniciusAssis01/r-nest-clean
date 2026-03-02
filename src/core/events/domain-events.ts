@@ -11,6 +11,7 @@ export class DomainEvents {
 	//a estrutura de dados array: guarda as inf de quais entidades ou agregados possui eventos pendentes.
 	//lembra q ao publicar evento há a propriedade ready:false, pra falar q um evento ocorreu mas q ainda ñ está pronto. (evento/ação ocorreu, mas ainda ñ está pronto para ser enviado ao subscriber)
 	private static markedAggregates: AggregateRoot<unknown>[] = [];
+
 	public static markAggregateForDispatch(aggregate: AggregateRoot<unknown>) {
 		const aggregateFound = !!this.findMarkedAggregateByID(aggregate.id);
 

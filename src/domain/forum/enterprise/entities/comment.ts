@@ -5,7 +5,7 @@ export interface ICommentProps {
 	authorId: UniqueEntityId;
 	content: string;
 	createdAt: Date;
-	updatedAt?: Date;
+	updatedAt?: Date | null;
 }
 
 //essa classe base está estendendo a classe entity e repassando mas o ICommentProps. mas mais para frente ele pode ter mais campos
@@ -21,6 +21,11 @@ export abstract class Comment<
 	get content() {
 		return this.props.content;
 	}
+	set content(content: string) {
+		this.props.content = content;
+		this.touch();
+	}
+
 	get createdAt() {
 		return this.props.createdAt;
 	}
@@ -30,9 +35,5 @@ export abstract class Comment<
 
 	private touch() {
 		this.props.updatedAt = new Date();
-	}
-	set content(content: string) {
-		this.props.content = content;
-		this.touch();
 	}
 }

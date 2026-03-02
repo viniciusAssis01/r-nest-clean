@@ -1,12 +1,13 @@
 import { ResourceNotFoundError } from "@/core/errors/errors/resource-not-found-error";
-import { IAnswerRepository } from "@/domain/forum/application/repositories/answers-repository";
+import { AnswerRepository } from "@/domain/forum/application/repositories/answers-repository";
 import { Answer } from "../../enterprise/entities/answer";
 import { NotAllowedError } from "@/core/errors/errors/not-allowed-error.ts";
 import { left, right, TEither } from "@/core/either";
 import { AnswerAttachmentList } from "../../enterprise/entities/answer-attachment-list";
-import { IAnswerAttachmentsRepository } from "../repositories/answer-attachments-repository";
+import { AnswerAttachmentsRepository } from "../repositories/answer-attachments-repository";
 import { AnswerAttachment } from "../../enterprise/entities/answer-attachment";
 import { UniqueEntityId } from "@/core/entities/unique-entity-id";
+import { Injectable } from "@nestjs/common";
 
 interface IEditAnswerUseCaseProps {
 	authorId: string;
@@ -22,10 +23,11 @@ type IEditAnswerUseCaseResponse = TEither<
 	}
 >;
 
+@Injectable()
 export class EditAnswerUseCase {
 	constructor(
-		private answerRepository: IAnswerRepository,
-		private answerAttachmentsRepository: IAnswerAttachmentsRepository
+		private answerRepository: AnswerRepository,
+		private answerAttachmentsRepository: AnswerAttachmentsRepository,
 	) {}
 
 	async execute({
@@ -48,7 +50,7 @@ export class EditAnswerUseCase {
 			await this.answerAttachmentsRepository.findManyByAnswerId(answerId);
 
 		const answerAttachmentList = new AnswerAttachmentList(
-			currentAnswerAttachments
+			currentAnswerAttachments,
 		);
 
 		const answerAttachments = attachmentIds.map((attachmentId) => {

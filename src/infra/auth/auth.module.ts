@@ -1,19 +1,22 @@
 import { Module } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
-import { TEnv } from "../env";
 import { JwtStrategy } from "./jwt.strategy";
+import { APP_GUARD } from "@nestjs/core";
+import { JwtAuthGuard } from "./jwt-auth.guard";
+import { EnvService } from "../env/env.service";
+import { EnvModule } from "../env/env.module";
 
 @Module({
 	imports: [
 		PassportModule,
 		JwtModule.registerAsync({
-			inject: [ConfigService], //lista de serviços que serão injetados na configuração desse módulo
+			imports: [EnvModule],
+			inject: [EnvService], //lista de serviços que serão injetados na configuração desse módulo
 			global: true,
-			useFactory(config: ConfigService<TEnv, true>) {
-				const privateKey = config.get("JWT_PRIVATE_KEY", { infer: true });
-				const publicKey = config.get("JWT_PUBLIC_KEY", { infer: true });
+			useFactory(env: EnvService) {
+				const privateKey = env.get("JWT_PRIVATE_KEY");
+				const publicKey = env.get("JWT_PUBLIC_KEY");
 
 				return {
 					signOptions: { algorithm: "RS256" }, //descrever o algoritimo jwt q estamos usando
@@ -24,6 +27,13 @@ import { JwtStrategy } from "./jwt.strategy";
 			},
 		}),
 	],
-	providers: [JwtStrategy],
+	providers: [
+		EnvService,
+		JwtStrategy,
+		{
+			provide: APP_GUARD,
+			useClass: JwtAuthGuard,
+		},
+	],
 })
 export class AuthModule {}

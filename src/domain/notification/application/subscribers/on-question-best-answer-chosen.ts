@@ -4,13 +4,13 @@ import { EventHandler } from "@/core/events/event-handler";
 import { SendNotificationUseCase } from "../use-cases/send-notification";
 
 import { QuestionBestAnswerChosenEvent } from "@/domain/forum/enterprise/events/question-best-answer-chosen-event";
-import { IAnswerRepository } from "@/domain/forum/application/repositories/answers-repository";
+import { AnswerRepository } from "@/domain/forum/application/repositories/answers-repository";
 
 export class OnBestQuestionBestAnswerChosen implements EventHandler {
 	constructor(
 		//essa nossa resposta ao evento (de escolher a melhor resposta), vai precisar de:
-		private answersRepository: IAnswerRepository,
-		private sendNotification: SendNotificationUseCase
+		private answersRepository: AnswerRepository,
+		private sendNotification: SendNotificationUseCase,
 	) {
 		//ao instanciar essa classe ja vai chamar o método setupSubscriptions
 		this.setupSubscriptions();
@@ -22,7 +22,7 @@ export class OnBestQuestionBestAnswerChosen implements EventHandler {
 		DomainEvents.register(
 			//nomear um método ao inves de passar uma callback como 1ºarg):  legal usar o prefixo "send" para nomear esse método
 			this.sendQuestionBestAnswerNotification.bind(this),
-			QuestionBestAnswerChosenEvent.name
+			QuestionBestAnswerChosenEvent.name,
 		); //esse nosso subscriber pode executar +de1 função ao ouvir um evento. por isso vamos nomear a função a ser executada ao ouvir um evento
 	}
 
@@ -32,7 +32,7 @@ export class OnBestQuestionBestAnswerChosen implements EventHandler {
 	}: QuestionBestAnswerChosenEvent) {
 		//vamos retornar a melhor resposta
 		const answer = await this.answersRepository.findById(
-			bestAnswerId.toString()
+			bestAnswerId.toString(),
 		);
 		//faço if (tratamento), pois o constante acima pode ser nula.
 		if (answer) {

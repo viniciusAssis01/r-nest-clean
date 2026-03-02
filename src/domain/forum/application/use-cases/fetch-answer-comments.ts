@@ -1,6 +1,7 @@
 import { right, TEither } from "@/core/either";
 import { AnswerComment } from "../../enterprise/entities/answer-comment";
-import { IAnswerCommentsRepository } from "../repositories/answer-comments-repository";
+import { AnswerCommentsRepository } from "../repositories/answer-comments-repository";
+import { Injectable } from "@nestjs/common";
 
 interface IFetchAnswerCommentsRequest {
 	answerId: string;
@@ -14,8 +15,9 @@ type IFetchAnswerCommentsResponse = TEither<
 	}
 >;
 
+@Injectable()
 export class FetchAnswerCommentsUseCase {
-	constructor(private answerCommentsRepository: IAnswerCommentsRepository) {}
+	constructor(private answerCommentsRepository: AnswerCommentsRepository) {}
 
 	//o execute recebe os parâmetros q nossos métodos precisam para funcionar
 	async execute({

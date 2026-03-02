@@ -1,9 +1,9 @@
 import { Entity } from "@/core/entities/entity";
 import { UniqueEntityId } from "@/core/entities/unique-entity-id";
 
-interface IAttachmentProps {
+export interface IAttachmentProps {
 	title: string;
-	link: string;
+	url: string;
 }
 
 export class Attachment extends Entity<IAttachmentProps> {
@@ -12,8 +12,8 @@ export class Attachment extends Entity<IAttachmentProps> {
 	get title() {
 		return this.props.title;
 	}
-	get link() {
-		return this.props.link;
+	get url() {
+		return this.props.url;
 	}
 
 	static create(props: IAttachmentProps, id?: UniqueEntityId) {

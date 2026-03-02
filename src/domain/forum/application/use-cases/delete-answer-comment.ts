@@ -1,7 +1,8 @@
 import { left, right, TEither } from "@/core/either";
-import { IAnswerCommentsRepository } from "../repositories/answer-comments-repository";
+import { AnswerCommentsRepository } from "../repositories/answer-comments-repository";
 import { ResourceNotFoundError } from "@/core/errors/errors/resource-not-found-error";
 import { NotAllowedError } from "@/core/errors/errors/not-allowed-error.ts";
+import { Injectable } from "@nestjs/common";
 
 //precisamos receber os arg necessários para os métodos funcionar.
 interface IDeleteAnswerCommentUseCaseProps {
@@ -14,8 +15,9 @@ type TDeleteAnswerCommentUseCaseResponse = TEither<
 	null
 >;
 
+@Injectable()
 export class DeleteAnswerCommentUseCase {
-	constructor(private answerCommentsRepository: IAnswerCommentsRepository) {}
+	constructor(private answerCommentsRepository: AnswerCommentsRepository) {}
 
 	async execute({
 		authorId,
@@ -23,12 +25,13 @@ export class DeleteAnswerCommentUseCase {
 	}: IDeleteAnswerCommentUseCaseProps): Promise<TDeleteAnswerCommentUseCaseResponse> {
 		const answerComment =
 			await this.answerCommentsRepository.findById(answerCommentId);
+
 		if (!answerComment) {
 			//throw new Error("Question comment not found.");
 			return left(new ResourceNotFoundError());
 		}
 
-		if (authorId != answerComment.authorId.toString()) {
+		if (answerComment.authorId.toString() !== authorId) {
 			//throw new Error("Not allowed.");
 			return left(new NotAllowedError());
 		}

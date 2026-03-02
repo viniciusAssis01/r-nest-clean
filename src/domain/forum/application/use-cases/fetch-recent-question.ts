@@ -3,11 +3,11 @@ import { Question } from "../../enterprise/entities/question";
 import { QuestionsRepository } from "../repositories/questions-repository";
 import { Injectable } from "@nestjs/common";
 
-interface IFetchRecentQuestionsRequest {
+interface IFetchRecentQuestionsUseCaseRequest {
 	page: number;
 }
 
-type IFetchRecentQuestionsResponse = TEither<
+type IFetchRecentQuestionsUseCaseResponse = TEither<
 	null,
 	{
 		questions: Question[];
@@ -21,7 +21,7 @@ export class FetchRecentQuestionsUseCase {
 	//o execute recebe os parâmetros q nossos métodos precisam para funcionar
 	async execute({
 		page,
-	}: IFetchRecentQuestionsRequest): Promise<IFetchRecentQuestionsResponse> {
+	}: IFetchRecentQuestionsUseCaseRequest): Promise<IFetchRecentQuestionsUseCaseResponse> {
 		//chamar o método do contrato
 		const questions = await this.questionRepository.findManyRecent({ page });
 

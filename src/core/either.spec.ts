@@ -2,13 +2,13 @@ import { left, right, TEither } from "./either";
 
 function doSomething(shouldSuccess: boolean): TEither<string, number> {
 	if (shouldSuccess) {
-		return right(1);
+		return right(10);
 	} else {
 		return left("error");
 	}
 }
 
-test("sucess result", () => {
+test("success result", () => {
 	const result = doSomething(true); //essa variável deve retornar uma string "success"
 	/* expect(successResult.value).toEqual("success"); //ao rodar o teste vai passar pois estamos para successResult.value */
 

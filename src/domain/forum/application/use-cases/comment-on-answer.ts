@@ -1,9 +1,10 @@
 import { UniqueEntityId } from "@/core/entities/unique-entity-id";
-import { IAnswerCommentsRepository } from "../repositories/answer-comments-repository";
+import { AnswerCommentsRepository } from "../repositories/answer-comments-repository";
 import { AnswerComment } from "../../enterprise/entities/answer-comment";
-import { IAnswerRepository } from "../repositories/answers-repository";
+import { AnswerRepository } from "../repositories/answers-repository";
 import { left, right, TEither } from "@/core/either";
 import { ResourceNotFoundError } from "@/core/errors/errors/resource-not-found-error";
+import { Injectable } from "@nestjs/common";
 
 interface ICommentOnAnswerUseCaseRequest {
 	authorId: string;
@@ -17,10 +18,11 @@ type ICommentOnAnswerUseCaseResponse = TEither<
 	}
 >;
 
+@Injectable()
 export class CommentOnAnswerUseCase {
 	constructor(
-		private answerRepository: IAnswerRepository,
-		private answerCommentsRepository: IAnswerCommentsRepository
+		private answerRepository: AnswerRepository,
+		private answerCommentsRepository: AnswerCommentsRepository,
 	) {}
 
 	async execute({

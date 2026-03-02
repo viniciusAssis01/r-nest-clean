@@ -1,26 +1,91 @@
 import { IPaginationParams } from "@/core/repositories/pagination-params";
-import { IAnswerRepository } from "@/domain/forum/application/repositories/answers-repository";
+import { AnswerRepository } from "@/domain/forum/application/repositories/answers-repository";
 import { Answer } from "@/domain/forum/enterprise/entities/answer";
 import { Injectable } from "@nestjs/common";
+import { PrismaService } from "../prisma.service";
+import { PrismaAnswerMapper } from "../mappers/prisma-answer-mapper";
+import { AnswerAttachmentsRepository } from "@/domain/forum/application/repositories/answer-attachments-repository";
 
 @Injectable()
-export class PrismaAnswerRepository implements IAnswerRepository {
-	create(answer: Answer): Promise<void> {
-		throw new Error("Method not implemented.");
+export class PrismaAnswerRepository implements AnswerRepository {
+	constructor(
+		private prisma: PrismaService,
+		private answerAttachmentsRepository: AnswerAttachmentsRepository,
+	) {}
+
+	async create(answer: Answer): Promise<void> {
+		const data = PrismaAnswerMapper.toPrisma(answer);
+
+		await this.prisma.answer.create({
+			data,
+		});
+
+		await this.answerAttachmentsRepository.createMany(
+			answer.attachments.getItems(),
+		);
 	}
-	findById(id: string): Promise<Answer | null> {
-		throw new Error("Method not implemented.");
+
+	async save(answer: Answer): Promise<void> {
+		const data = PrismaAnswerMapper.toPrisma(answer);
+
+		await Promise.all([
+			this.prisma.answer.update({
+				where: {
+					id: data.id,
+				},
+				data,
+			}),
+			this.answerAttachmentsRepository.createMany(
+				answer.attachments.getNewItems(),
+			),
+			this.answerAttachmentsRepository.deleteMany(
+				answer.attachments.getRemovedItems(),
+			),
+		]);
 	}
-	delete(answer: Answer): Promise<void> {
-		throw new Error("Method not implemented.");
+
+	async findById(id: string): Promise<Answer | null> {
+		const answer = await this.prisma.answer.findUnique({
+			where: {
+				id,
+			},
+		});
+
+		if (!answer) {
+			return null;
+		}
+
+		return PrismaAnswerMapper.toDomain(answer);
 	}
-	save(answer: Answer): Promise<void> {
-		throw new Error("Method not implemented.");
+
+	async delete(answer: Answer): Promise<void> {
+		//const data = PrismaAnswerMapper.toPrisma(answer); //essa linha é opcional, pois passar pelo mapper ñ é necessario.
+
+		await this.prisma.answer.delete({
+			where: {
+				//id: data.id,
+				id: answer.id.toString(),
+			},
+		});
 	}
-	findManyByQuestionId(
+
+	async findManyByQuestionId(
 		questionId: string,
-		params: IPaginationParams,
+		{ page }: IPaginationParams,
 	): Promise<Answer[]> {
-		throw new Error("Method not implemented.");
+		const answers = await this.prisma.answer.findMany({
+			where: {
+				questionId,
+			},
+			orderBy: {
+				createdAt: "desc",
+			},
+			take: 20,
+			skip: (page - 1) * 20,
+		});
+
+		return answers.map((question) => {
+			return PrismaAnswerMapper.toDomain(question);
+		});
 	}
 }

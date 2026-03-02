@@ -1,9 +1,8 @@
 import { z } from "zod";
-import { ConfigService } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
-import { TEnv } from "../env";
 import { Injectable } from "@nestjs/common";
+import { EnvService } from "../env/env.service";
 
 const tokenPayloadSchema = z.object({
 	sub: z.uuid(),
@@ -13,8 +12,8 @@ export type TUserPayload = z.infer<typeof tokenPayloadSchema>;
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-	constructor(config: ConfigService<TEnv, true>) {
-		const publicKey = config.get("JWT_PUBLIC_KEY", { infer: true }); //nossa variavel ambiente está no formato base64
+	constructor(env: EnvService) {
+		const publicKey = env.get("JWT_PUBLIC_KEY"); //nossa variavel ambiente está no formato base64
 
 		//o super chama o contructor da classe extendida PassportStrategy
 		super({

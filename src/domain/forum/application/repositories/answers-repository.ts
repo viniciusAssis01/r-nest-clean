@@ -1,17 +1,15 @@
 import { IPaginationParams } from "@/core/repositories/pagination-params";
 import { Answer } from "../../enterprise/entities/answer";
 
-export interface IAnswerRepository {
-	create(answer: Answer): Promise<void>;
+export abstract class AnswerRepository {
+	abstract findById(id: string): Promise<Answer | null>;
 
-	findById(id: string): Promise<Answer | null>;
-
-	delete(answer: Answer): Promise<void>;
-
-	save(answer: Answer): Promise<void>;
-
-	findManyByQuestionId(
+	abstract findManyByQuestionId(
 		questionId: string,
-		params: IPaginationParams
+		params: IPaginationParams,
 	): Promise<Answer[]>;
+
+	abstract create(answer: Answer): Promise<void>;
+	abstract save(answer: Answer): Promise<void>;
+	abstract delete(answer: Answer): Promise<void>;
 }

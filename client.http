@@ -30,7 +30,7 @@ Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "title": "Nova Pergunta 1d",
+  "title": "Nova Pergunta ",
   "content": "Conteúdo da pergunta"
 }
 

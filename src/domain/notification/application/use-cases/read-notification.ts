@@ -1,8 +1,8 @@
 import { left, right, TEither } from "@/core/either";
+import { Notification } from "../../enterprise/entities/notification";
 import { INotificationsRepository } from "../repositories/notifications-repository";
 import { ResourceNotFoundError } from "@/core/errors/errors/resource-not-found-error";
 import { NotAllowedError } from "@/core/errors/errors/not-allowed-error.ts";
-import { Notification } from "../../enterprise/entities/notification";
 
 interface IReadNotificationUseCaseRequest {
 	recipientId: string;
@@ -23,9 +23,8 @@ export class ReadNotificationUseCase {
 		recipientId,
 		notificationId,
 	}: IReadNotificationUseCaseRequest): Promise<IReadNotificationUseCaseResponse> {
-		const notification = await this.notificationRepository.findById(
-			notificationId
-		);
+		const notification =
+			await this.notificationRepository.findById(notificationId);
 		if (!notification) {
 			return left(new ResourceNotFoundError());
 		}

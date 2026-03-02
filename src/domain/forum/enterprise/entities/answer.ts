@@ -10,7 +10,7 @@ export interface IAnswerProps {
 	content: string;
 	attachments: AnswerAttachmentList;
 	createdAt: Date;
-	updatedAt?: Date;
+	updatedAt?: Date | null;
 }
 
 //declaramos q a superclasse vai instanciar as propriedades da subclasse automaticamente. mas cade as propriedades da subclasse ja q ñ tem o constructor? estamos extendendo da superclasse Entity, passando o generics IAnswerProps. Então as propriedades descritas no generics, vao ser as nossas propriedades de classe.
@@ -21,12 +21,23 @@ export class Answer extends AggregateRoot<IAnswerProps> {
 	get questionId() {
 		return this.props.questionId;
 	}
+
 	get content() {
 		return this.props.content;
 	}
+	set content(content: string) {
+		this.props.content = content;
+		this.touch();
+	}
+
 	get attachments() {
 		return this.props.attachments;
 	}
+	set attachments(attachments: AnswerAttachmentList) {
+		this.props.attachments = attachments;
+		this.touch();
+	}
+
 	get createdAt() {
 		return this.props.createdAt;
 	}
@@ -40,14 +51,6 @@ export class Answer extends AggregateRoot<IAnswerProps> {
 
 	private touch() {
 		this.props.updatedAt = new Date();
-	}
-	set content(content: string) {
-		this.props.content = content;
-		this.touch();
-	}
-	set attachments(attachments: AnswerAttachmentList) {
-		this.props.attachments = attachments;
-		this.touch();
 	}
 
 	static create(
@@ -67,6 +70,7 @@ export class Answer extends AggregateRoot<IAnswerProps> {
 
 		//esse método create é para criar uma referencia para uma answer já existente ou realmente criar uma answer. Só saberemos se a answer foi criada msm se o "parametro" id vier vazio.então:
 		const isNewAnswer = !id;
+
 		if (isNewAnswer) {
 			//assim o if fica mais semântico.
 			answer.addDomainEvent(new AnswerCreatedEvent(answer));

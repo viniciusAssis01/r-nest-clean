@@ -1,7 +1,17 @@
 import { ZodValidationPipe } from "../pipes/zod-validation-pipe";
-import { Body, Controller, HttpCode, Post, UsePipes } from "@nestjs/common";
+import {
+	BadRequestException,
+	Body,
+	ConflictException,
+	Controller,
+	HttpCode,
+	Post,
+	UsePipes,
+} from "@nestjs/common";
 import z from "zod";
 import { RegisterStudentUseCase } from "@/domain/forum/application/use-cases/register-student";
+import { StudentAlreadyExistsError } from "@/domain/forum/application/use-cases/errors/student-already-exists-error";
+import { Public } from "@/infra/auth/public";
 
 const createAccountBodySchema = z.object({
 	name: z.string(),
@@ -11,6 +21,7 @@ const createAccountBodySchema = z.object({
 type TCreateAccountBodySchema = z.infer<typeof createAccountBodySchema>;
 
 @Controller("/accounts")
+@Public()
 export class CreateAccountController {
 	constructor(private registerStudent: RegisterStudentUseCase) {}
 
@@ -27,7 +38,16 @@ export class CreateAccountController {
 		});
 
 		if (result.isLeft()) {
-			throw new Error();
+			const error = result.value;
+
+			switch (
+				error.constructor //o constructor retorna qual é a classe que originou esse erro.
+			) {
+				case StudentAlreadyExistsError:
+					throw new ConflictException(error.message); //esse erro tem status code 409
+				default:
+					throw new BadRequestException(error.message);
+			}
 		}
 	}
 }

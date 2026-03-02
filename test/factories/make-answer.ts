@@ -3,12 +3,15 @@ import {
 	IAnswerProps,
 	Answer,
 } from "@/domain/forum/enterprise/entities/answer";
+import { PrismaAnswerMapper } from "@/infra/database/prisma/mappers/prisma-answer-mapper";
+import { PrismaService } from "@/infra/database/prisma/prisma.service";
 
 import { faker } from "@faker-js/faker";
+import { Injectable } from "@nestjs/common";
 
 export function makeAnswer(
 	override: Partial<IAnswerProps> = {},
-	id?: UniqueEntityId
+	id?: UniqueEntityId,
 ) {
 	const answer = Answer.create(
 		{
@@ -17,8 +20,24 @@ export function makeAnswer(
 			content: faker.lorem.text(),
 			...override,
 		},
-		id
+		id,
 	);
 
 	return answer;
+}
+
+@Injectable()
+export class AnswerFactory {
+	constructor(private prisma: PrismaService) {}
+
+	async makePrismaAnswer(data: Partial<IAnswerProps> = {}): Promise<Answer> {
+		const answer = makeAnswer(data);
+
+		//vamos salvar isso no prisma
+		await this.prisma.answer.create({
+			data: PrismaAnswerMapper.toPrisma(answer),
+		});
+
+		return answer;
+	}
 }

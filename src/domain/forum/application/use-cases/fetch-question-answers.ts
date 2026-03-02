@@ -1,9 +1,10 @@
 /* import { InMemoryAnswersRepository } from "test/repositories/in-memory-answers-repository"; */
 import { right, TEither } from "@/core/either";
 import { Answer } from "../../enterprise/entities/answer";
-import { IAnswerRepository } from "../repositories/answers-repository";
+import { AnswerRepository } from "../repositories/answers-repository";
+import { Injectable } from "@nestjs/common";
 
-interface IFetchQuestionAnswersRequest {
+interface IFetchQuestionAnswersUseCaseRequest {
 	questionId: string;
 	page: number;
 }
@@ -15,18 +16,19 @@ type IFetchQuestionAnswersResponse = TEither<
 	}
 >;
 
+@Injectable()
 export class FetchQuestionAnswersUseCase {
-	constructor(private answerRepository: IAnswerRepository) {}
+	constructor(private answerRepository: AnswerRepository) {}
 
 	//o execute recebe os parâmetros q nossos métodos precisam para funcionar
 	async execute({
 		page,
 		questionId,
-	}: IFetchQuestionAnswersRequest): Promise<IFetchQuestionAnswersResponse> {
+	}: IFetchQuestionAnswersUseCaseRequest): Promise<IFetchQuestionAnswersResponse> {
 		//chamar o método do contrato
 		const answers = await this.answerRepository.findManyByQuestionId(
 			questionId,
-			{ page }
+			{ page },
 		);
 
 		return right({

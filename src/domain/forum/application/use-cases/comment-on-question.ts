@@ -2,8 +2,9 @@ import { left, right, TEither } from "@/core/either";
 import { UniqueEntityId } from "@/core/entities/unique-entity-id";
 import { QuestionsRepository } from "../repositories/questions-repository";
 import { QuestionComment } from "../../enterprise/entities/question-comment";
-import { IQuestionCommentsRepository } from "../repositories/question-comments-repository";
+import { QuestionCommentsRepository } from "../repositories/question-comments-repository";
 import { ResourceNotFoundError } from "@/core/errors/errors/resource-not-found-error";
+import { Injectable } from "@nestjs/common";
 
 interface ICommentOnQuestionUseCaseRequest {
 	authorId: string;
@@ -17,10 +18,11 @@ type ICommentOnQuestionUseCaseResponse = TEither<
 	}
 >;
 
+@Injectable()
 export class CommentOnQuestionUseCase {
 	constructor(
 		private questionRepository: QuestionsRepository,
-		private questionCommentsRepository: IQuestionCommentsRepository,
+		private questionCommentsRepository: QuestionCommentsRepository,
 	) {}
 
 	async execute({

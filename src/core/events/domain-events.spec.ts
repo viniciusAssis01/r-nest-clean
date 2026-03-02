@@ -1,18 +1,18 @@
+import { vi } from "vitest";
 import { AggregateRoot } from "../entities/aggregate-root";
 import { UniqueEntityId } from "../entities/unique-entity-id";
 import { DomainEvent } from "./domain-event";
 import { DomainEvents } from "./domain-events";
-import { vi } from "vitest";
 
 //essa classe representa o evento (q é um obj) adicionado naquela lista/array (estrutura pub/sub) q vimos no diagrama
 
 //identifica qndo o evento no customAggregate foi criado.
 class CustomAggregateCreated implements DomainEvent {
-	public ocurredAt: Date; //se passarmos essa propriedade como parametro do constructor, ao instanciar essa classe ela vai solicitar esse argumento. como queremos q seja preechido automaticamente, vamos iniciar com o valor new Date.
+	public occurredAt: Date; //se passarmos essa propriedade como parametro do constructor, ao instanciar essa classe ela vai solicitar esse argumento. como queremos q seja preechido automaticamente, vamos iniciar com o valor new Date.
 	//nosso constructor vai receber a entidade em q o evento ocorre. pode receber tudo q quisermos anotar (naquele obj, q é adiciona no array pub/sub do diagrama q vimos)
 	constructor(private aggregate: CustomAggregate) {
 		this.aggregate = aggregate;
-		this.ocurredAt = new Date();
+		this.occurredAt = new Date();
 	}
 	getAggregateId(): UniqueEntityId {
 		return this.aggregate.id;

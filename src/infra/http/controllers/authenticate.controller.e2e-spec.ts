@@ -1,34 +1,34 @@
 import { AppModule } from "@/infra/app.module";
+import { DatabaseModule } from "@/infra/database/database.module";
 import { PrismaService } from "@/infra/database/prisma/prisma.service";
 import { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { hash } from "bcryptjs";
 import request from "supertest";
+import { StudentFactory } from "test/factories/make-student";
 
 describe("Authenticate account (E2E)", () => {
 	let app: INestApplication;
 	let prisma: PrismaService;
+	let studentFactory: StudentFactory;
 
 	beforeAll(async () => {
 		const moduleRef = await Test.createTestingModule({
-			imports: [AppModule],
+			imports: [AppModule, DatabaseModule],
+			providers: [StudentFactory],
 		}).compile();
 
 		app = moduleRef.createNestApplication();
-
+		studentFactory = moduleRef.get(StudentFactory);
 		prisma = moduleRef.get(PrismaService);
 
 		await app.init();
 	});
 
 	test("[POST]/sessions", async () => {
-		//temos q criar o usuario:
-		await prisma.user.create({
-			data: {
-				name: "John Doe",
-				email: "johndoe@example.com",
-				password: await hash("123456", 8), //ñ podemos mandar a senha assim crua. temos q mandar ela hasheada
-			},
+		await studentFactory.makePrismaStudent({
+			email: "johndoe@example.com",
+			password: await hash("123456", 8),
 		});
 
 		const response = await request(app.getHttpServer()).post("/sessions").send({

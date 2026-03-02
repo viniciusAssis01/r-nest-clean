@@ -1,12 +1,13 @@
 import { UniqueEntityId } from "@/core/entities/unique-entity-id";
 import { Answer } from "../../enterprise/entities/answer";
-import { IAnswerRepository } from "../repositories/answers-repository";
 import { right, TEither } from "@/core/either";
 import { AnswerAttachment } from "../../enterprise/entities/answer-attachment";
 import { AnswerAttachmentList } from "../../enterprise/entities/answer-attachment-list";
+import { AnswerRepository } from "../repositories/answers-repository";
+import { Injectable } from "@nestjs/common";
 
 interface IAnswerQuestionUseCaseRequest {
-	instructorId: string;
+	authorId: string;
 	questionId: string;
 	attachmentsIds: string[];
 	content: string;
@@ -14,18 +15,19 @@ interface IAnswerQuestionUseCaseRequest {
 
 type IAnswerQuestionUseCaseResponse = TEither<null, { answer: Answer }>;
 
+@Injectable()
 export class AnswerQuestionUseCase {
-	constructor(private answersRepository: IAnswerRepository) {}
+	constructor(private answersRepository: AnswerRepository) {}
 
 	async execute({
-		instructorId,
+		authorId,
 		questionId,
 		content,
 		attachmentsIds,
 	}: IAnswerQuestionUseCaseRequest): Promise<IAnswerQuestionUseCaseResponse> {
 		const answer = Answer.create({
 			content,
-			authorId: new UniqueEntityId(instructorId),
+			authorId: new UniqueEntityId(authorId),
 			questionId: new UniqueEntityId(questionId),
 		});
 

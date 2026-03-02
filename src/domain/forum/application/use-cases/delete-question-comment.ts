@@ -1,7 +1,8 @@
 import { ResourceNotFoundError } from "@/core/errors/errors/resource-not-found-error";
-import { IQuestionCommentsRepository } from "../repositories/question-comments-repository";
+import { QuestionCommentsRepository } from "../repositories/question-comments-repository";
 import { NotAllowedError } from "@/core/errors/errors/not-allowed-error.ts";
 import { left, right, TEither } from "@/core/either";
+import { Injectable } from "@nestjs/common";
 
 //precisamos receber os arg necessários para os métodos funcionar.
 interface IDeleteQuestionCommentUseCaseProps {
@@ -13,10 +14,9 @@ type IDeleteQuestionCommentUseCaseResponse = TEither<
 	null
 >;
 
+@Injectable()
 export class DeleteQuestionCommentUseCase {
-	constructor(
-		private questionCommentsRepository: IQuestionCommentsRepository,
-	) {}
+	constructor(private questionCommentsRepository: QuestionCommentsRepository) {}
 
 	async execute({
 		authorId,

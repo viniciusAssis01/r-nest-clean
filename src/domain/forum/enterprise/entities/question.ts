@@ -19,38 +19,62 @@ export interface IQuestionProps {
 }
 
 export class Question extends AggregateRoot<IQuestionProps> {
-	/* public id: string;
-	public title: string;
-	public content: string;
-	public authorId: string;
-	public slug: Slug; 
-	
-	constructor(public props: IQuestionProps, id?: string) {
-		super(props, id);
-		//this.id = id ?? randomUUID();
-		// 	this.props.title = props.title;
-		// this.props.content = props.content;
-		// this.props.authorId = props.authorId;
-		// this.props.slug = props.slug;
-	} */
 	get authorId() {
 		return this.props.authorId;
 	}
 	get bestAnswerId() {
 		return this.props.bestAnswerId;
 	}
+	set bestAnswerId(bestAnswerId: UniqueEntityId | undefined | null) {
+		if (bestAnswerId === undefined || bestAnswerId === null) {
+			return;
+		}
+		//se essa question ja tinha uma melhor resposta (ou seja, o campo bestAnswerId ñ era vazio). E tbm se ele for diferente do bestAnswerId props, ai sim vamos disparar o evento.
+		//resumindo:se o bestAnswerId for undefined (ñ existir) OU  for diferente do id q estamos recebendo, ai sim vamos disparar o evento.
+		if (
+			this.props.bestAnswerId === undefined ||
+			this.props.bestAnswerId === null ||
+			!bestAnswerId.equals(this.props.bestAnswerId)
+		) {
+			//esse método addDomainEvent é herdado da superclasse AggregateRoot
+			this.addDomainEvent(
+				new QuestionBestAnswerChosenEvent(this, bestAnswerId),
+			);
+		}
+		this.props.bestAnswerId = bestAnswerId;
+		this.touch();
+	}
+
 	get title() {
 		return this.props.title;
 	}
+	set title(title: string) {
+		this.props.title = title;
+		//qndo atualiza o titulo ja atualiza o slug
+		this.props.slug = Slug.createFromText(title);
+		this.touch();
+	}
+
 	get content() {
 		return this.props.content;
 	}
+	set content(content: string) {
+		this.props.content = content;
+		this.touch();
+	}
+
 	get slug() {
 		return this.props.slug;
 	}
+
 	get attachments() {
 		return this.props.attachments;
 	}
+	set attachments(attachments: QuestionAttachmentList) {
+		this.props.attachments = attachments;
+		this.touch();
+	}
+
 	get createdAt() {
 		return this.props.createdAt;
 	}
@@ -65,45 +89,6 @@ export class Question extends AggregateRoot<IQuestionProps> {
 	}
 	private touch() {
 		this.props.updatedAt = new Date();
-	}
-	set title(title: string) {
-		this.props.title = title;
-		//qndo atualiza o titulo ja atualiza o slug
-		this.props.slug = Slug.createFromText(title);
-		this.touch();
-	}
-	set content(content: string) {
-		this.props.content = content;
-		this.touch();
-	}
-	set bestAnswerId(bestAnswerId: UniqueEntityId | undefined | null) {
-		if (bestAnswerId === undefined || bestAnswerId === null) {
-			return;
-		}
-		//se essa question ja tinha uma melhor resposta (ou seja, o campo bestAnswerId ñ era vazio). E tbm se ele for diferente do bestAnswerId props, ai sim vamos disparar o evento.
-		//resumindo:se o bestAnswerId for undefined (ñ existir) OU  for diferente do id q estamos recebendo, ai sim vamos disparar o evento.
-		if (
-			this.props.bestAnswerId === undefined ||
-			this.props.bestAnswerId === null ||
-			!this.props.bestAnswerId.equals(bestAnswerId)
-		) {
-			//esse método addDomainEvent é herdado da superclasse AggregateRoot
-			this.addDomainEvent(
-				new QuestionBestAnswerChosenEvent(this, bestAnswerId),
-			);
-		}
-		//caso ñ fizessemos esse teste de diferença, o evento seria disparado  com o msm id da melhor resposta, ñ faz sentido disparar uma notificação novamente.
-		/* if (bestAnswerId && bestAnswerId != this.props.bestAnswerId) {
-			this.addDomainEvent(
-				new QuestionBestAnswerChosenEvent(this, bestAnswerId)
-			);
-		} */
-		this.props.bestAnswerId = bestAnswerId;
-		this.touch();
-	}
-	set attachments(attachments: QuestionAttachmentList) {
-		this.props.attachments = attachments;
-		this.touch();
 	}
 
 	//se fosse o constructor receberíamos as props e o id como parâmetro.

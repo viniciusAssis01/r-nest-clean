@@ -17,6 +17,6 @@ export class UniqueEntityId {
 
 	//vai fazer a verificação se esse id (parametro) é o msm
 	public equals(id: UniqueEntityId) {
-		return id.toValue() == this.toValue();
+		return id.toValue() === this.value;
 	}
 }

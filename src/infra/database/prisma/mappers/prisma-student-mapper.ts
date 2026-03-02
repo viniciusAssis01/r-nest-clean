@@ -1,7 +1,6 @@
 import { UniqueEntityId } from "@/core/entities/unique-entity-id";
 import { Student } from "@/domain/forum/enterprise/entities/student";
-import { Slug } from "@/domain/forum/enterprise/entities/value-objects/slug";
-import { User as PrismaUser, Prisma } from "generated/prisma";
+import { Prisma, User as PrismaUser } from "generated/prisma";
 
 export class PrismaStudentMapper {
 	static toDomain(raw: PrismaUser): Student {

@@ -1,29 +1,29 @@
 import { QuestionComment } from "./../../enterprise/entities/question-comment";
-import { IQuestionCommentsRepository } from "../repositories/question-comments-repository";
+import { QuestionCommentsRepository } from "../repositories/question-comments-repository";
 import { right, TEither } from "@/core/either";
+import { Injectable } from "@nestjs/common";
 
-interface IFetchQuestionCommentsRequest {
+interface IFetchQuestionCommentsUseCaseRequest {
 	questionId: string;
 	page: number;
 }
 
-type IFetchQuestionCommentsResponse = TEither<
+type IFetchQuestionCommentsUseCaseResponse = TEither<
 	null,
 	{
 		questionComments: QuestionComment[];
 	}
 >;
 
+@Injectable()
 export class FetchQuestionCommentsUseCase {
-	constructor(
-		private questionCommentsRepository: IQuestionCommentsRepository
-	) {}
+	constructor(private questionCommentsRepository: QuestionCommentsRepository) {}
 
 	//o execute recebe os parâmetros q nossos métodos precisam para funcionar
 	async execute({
 		questionId,
 		page,
-	}: IFetchQuestionCommentsRequest): Promise<IFetchQuestionCommentsResponse> {
+	}: IFetchQuestionCommentsUseCaseRequest): Promise<IFetchQuestionCommentsUseCaseResponse> {
 		//chamar o método do contrato
 		const questionComments =
 			await this.questionCommentsRepository.findManyByQuestionId(questionId, {

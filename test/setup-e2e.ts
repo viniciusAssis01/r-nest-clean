@@ -1,8 +1,19 @@
-import "dotenv/config"; //para carregar a variavel ambientes
+//setup-e2e.ts
+import { config } from "dotenv"; //para carregar a variavel ambientes
 
 import { PrismaClient } from "generated/prisma/index.js";
 import { randomUUID } from "node:crypto";
 import { execSync } from "node:child_process";
+
+config({
+	//quero q primeiro vc carregue as variaveis ambiente do .env
+	path: ".env",
+	override: true,
+});
+config({
+	path: ".env.test",
+	override: true,
+});
 
 const prisma = new PrismaClient();
 
